@@ -133,3 +133,5 @@ are gitignored.
 - `kma index` exits with a non-zero status (17) even when it succeeds, so
   `prepare_resfinder_db` ignores its exit status and checks for the index
   files instead.
+
+

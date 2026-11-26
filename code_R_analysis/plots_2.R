@@ -264,10 +264,14 @@ metadata <- metadata %>% filter(!habitat %in% c("amplicon", "isolate", "built-en
 metadata0 <- metadata %>% dplyr::select(sample_id, habitat) %>% rename(sample = sample_id)
 
 abundance <- readRDS("code_R_analysis/output_abundance_diversity_resistome/abundance_diversity.rds")
+abundance <- abundance %>% mutate(gene = ifelse(gene == "MFS efflux pump", "efflux pump", gene))
+abundance <- abundance %>% group_by(sample, gene, aggregation, tool, new_level) %>% 
+  summarise(richness = sum(richness), abundance = sum(abundance), richness_no_rarified = sum(richness_no_rarified))
+
 abundance <- abundance %>% filter(tool %in% basic_tools)
 
 # convert MFS to efflux pump
-abundance <- abundance %>% mutate(gene = ifelse(gene == "MFS efflux pump", "efflux pump", gene))
+
 
 metadata0 <- metadata0 %>% left_join(abundance, by = "sample")
 
@@ -422,6 +426,7 @@ db_cluster <- db_cluster %>%
 db_cluster <- db_cluster %>% mutate(gene_revised = ifelse(tool %in% "fargene", norm_prime(gene), gene_revised))
 
 db_cluster$tool <- as.vector(tag_to_tool[db_cluster$tool])
+
 write.csv(db_cluster, file = "code_R_analysis/output_abundance_diversity_resistome/reference_database_clustering.csv", row.names = F)
 #db_cluster <- db_cluster %>% bind_rows(db_cluster %>% filter(tool %in% "deeparg") %>% mutate(tool = "deeparg-aa"))
 #db_cluster <- db_cluster %>% bind_rows(db_cluster %>% filter(tool %in% "fargene") %>% mutate(tool = "fargene.prot"))
